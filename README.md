@@ -1,11 +1,6 @@
 # Threaded Dreams
 
-Customised handmade crochet storefront and admin studio for **Threaded Dreams** by Sneha Purohit (Anand, Gujarat). Built as a React + Vite single-page app hosted on **GitHub Pages** with **Firebase Auth + Firestore** and **Cloudinary** unsigned image uploads.
-
-- **Shop:** `#/`
-- **Admin:** `#/admin`
-- **WhatsApp:** `917043149204`
-- **Instagram:** `@threaded_dreams_41`
+Customised handmade crochet storefront and admin studio for Threaded Dreams. Built as a React + Vite single-page app hosted on **GitHub Pages** with **Firebase Auth + Firestore** and **Cloudinary** unsigned image uploads.
 
 ---
 
