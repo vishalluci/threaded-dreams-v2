@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #fcf8fb;
+  --color-plum: #3d2c4d;
+  --color-pink: #d1588f;
+  --color-lilac: #b99be0;
+  --color-periwinkle: #9fbaf0;
+  --color-sage: #6f9a6a;
+  --font-script: "Dancing Script", cursive;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #fcf8fb;
+    color: #3d2c4d;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid #d1588f;
+    outline-offset: 2px;
+  }
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.watercolor-backdrop {
+  background-image:
+    radial-gradient(ellipse 46% 36% at 14% 12%, rgba(209, 88, 143, 0.11), transparent 72%),
+    radial-gradient(ellipse 42% 38% at 86% 18%, rgba(185, 155, 224, 0.16), transparent 72%),
+    radial-gradient(ellipse 38% 32% at 72% 78%, rgba(159, 186, 240, 0.14), transparent 74%),
+    radial-gradient(ellipse 40% 34% at 18% 82%, rgba(111, 154, 106, 0.10), transparent 72%);
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee,
+.marquee-wrapper:focus-within .animate-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+    transform: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+}
