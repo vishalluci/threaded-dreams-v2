@@ -3,12 +3,8 @@ import { Link } from 'react-router-dom';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDownRight, Megaphone, Menu, X } from 'lucide-react';
-import bouquetImg from '../assets/images/hero_crochet_bouquet_1798259906086.jpg';
-import keychainsImg from '../assets/images/hero_crochet_keychains_1798259906290.jpg';
-import planterImg from '../assets/images/hero_crochet_planter_1798259906341.jpg';
-import dressImg from '../assets/images/hero_laddu_gopal_dress_1798259905957.jpg';
-import flatlayImg from '../assets/images/brand_crochet_flatlay_1798259907240.jpg';
 import { db, isFirebaseConfigured } from '../lib/firebase';
+import { getOptimizedCloudinaryUrl } from '../lib/cloudinary';
 import {
   BUSINESS,
   CATEGORIES,
@@ -124,6 +120,14 @@ export function ShopPage() {
     if (selectedCategory === 'All') return works;
     return works.filter((w) => w.category === selectedCategory);
   }, [works, selectedCategory]);
+
+  // Up to 3 newest non-hidden works that have at least one image (works are already sorted createdAt desc)
+  const heroWorks = useMemo(
+    () => works.filter((w) => w.images.length > 0).slice(0, 3),
+    [works]
+  );
+
+  const showRealHeroPhotos = isFirebaseConfigured && !worksLoading && heroWorks.length > 0;
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
@@ -372,80 +376,120 @@ export function ShopPage() {
                 className="absolute inset-10 rounded-full border border-dashed border-[#b99be0]/55"
               />
 
-              {/* Main floating card: Forever bouquet */}
-              <motion.div
-                initial={{ opacity: 0, y: 24, rotate: -2 }}
-                animate={{
-                  opacity: 1,
-                  y: [0, -10, 0],
-                  rotate: [-2, -0.8, -2],
-                }}
-                transition={{
-                  opacity: { duration: 0.7, delay: 0.15, ease: EASE_SETTLE },
-                  y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
-                  rotate: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
-                }}
-                className="relative z-10 w-[68%] overflow-hidden rounded-3xl bg-white p-2 shadow-xl shadow-[#3d2c4d]/10"
-              >
-                <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-[#f5eef3]">
-                  <img
-                    src={bouquetImg}
-                    alt="Handmade pastel crochet forever flowers bouquet"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <p className="px-2 pb-1.5 pt-2.5 text-xs font-semibold text-[#3d2c4d]/85">
-                  Forever flower bouquets
-                </p>
-              </motion.div>
+              {!showRealHeroPhotos ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.7, delay: 0.15, ease: EASE_SETTLE }}
+                  className="relative z-10 flex flex-col items-center justify-center px-10 text-center"
+                >
+                  <p className="font-script text-4xl font-bold leading-tight text-[#d1588f] sm:text-5xl">
+                    Threaded dreams
+                  </p>
+                  <p className="mt-2 font-script text-2xl font-semibold text-[#3d2c4d]/80 sm:text-3xl">
+                    by Sneha Purohit
+                  </p>
+                </motion.div>
+              ) : (
+                <>
+                  {/* Main floating card: newest work */}
+                  <motion.button
+                    type="button"
+                    onClick={() => setLightboxWork(heroWorks[0])}
+                    aria-label={`View ${heroWorks[0].title}`}
+                    initial={{ opacity: 0, y: 24, rotate: -2 }}
+                    animate={{
+                      opacity: 1,
+                      y: [0, -10, 0],
+                      rotate: [-2, -0.8, -2],
+                    }}
+                    whileHover={{ scale: 1.03 }}
+                    transition={{
+                      opacity: { duration: 0.7, delay: 0.15, ease: EASE_SETTLE },
+                      y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+                      rotate: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+                      scale: { duration: 0.2 },
+                    }}
+                    className="group relative z-10 w-[68%] overflow-hidden rounded-3xl bg-white p-2 text-left shadow-xl shadow-[#3d2c4d]/10 transition-shadow hover:shadow-2xl hover:shadow-[#3d2c4d]/15"
+                  >
+                    <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-[#f5eef3]">
+                      <SafeImage
+                        src={getOptimizedCloudinaryUrl(heroWorks[0].images[0])}
+                        alt={heroWorks[0].title}
+                        fallbackTitle={heroWorks[0].title}
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      />
+                    </div>
+                    <p className="truncate px-2 pb-1.5 pt-2.5 text-xs font-semibold text-[#3d2c4d]/85 group-hover:text-[#d1588f]">
+                      {heroWorks[0].title}
+                    </p>
+                  </motion.button>
 
-              {/* Floating top-right card: Keychains */}
-              <motion.div
-                initial={{ opacity: 0, y: 18, rotate: 4 }}
-                animate={{
-                  opacity: 1,
-                  y: [0, -8, 0],
-                  rotate: [4, 2.5, 4],
-                }}
-                transition={{
-                  opacity: { duration: 0.7, delay: 0.3, ease: EASE_SETTLE },
-                  y: { duration: 6.2, delay: 0.6, repeat: Infinity, ease: 'easeInOut' },
-                  rotate: { duration: 6.2, delay: 0.6, repeat: Infinity, ease: 'easeInOut' },
-                }}
-                className="absolute right-0 top-2 z-20 w-[38%] overflow-hidden rounded-2xl bg-white p-1.5 shadow-lg shadow-[#3d2c4d]/12"
-              >
-                <div className="aspect-square overflow-hidden rounded-xl bg-[#f5eef3]">
-                  <img
-                    src={keychainsImg}
-                    alt="Pastel handmade crochet floral and heart keychains"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              </motion.div>
+                  {/* Floating top-right card: 2nd newest work */}
+                  {heroWorks[1] && (
+                    <motion.button
+                      type="button"
+                      onClick={() => setLightboxWork(heroWorks[1])}
+                      aria-label={`View ${heroWorks[1].title}`}
+                      initial={{ opacity: 0, y: 18, rotate: 4 }}
+                      animate={{
+                        opacity: 1,
+                        y: [0, -8, 0],
+                        rotate: [4, 2.5, 4],
+                      }}
+                      whileHover={{ scale: 1.05 }}
+                      transition={{
+                        opacity: { duration: 0.7, delay: 0.3, ease: EASE_SETTLE },
+                        y: { duration: 6.2, delay: 0.6, repeat: Infinity, ease: 'easeInOut' },
+                        rotate: { duration: 6.2, delay: 0.6, repeat: Infinity, ease: 'easeInOut' },
+                        scale: { duration: 0.2 },
+                      }}
+                      className="group absolute right-0 top-2 z-20 w-[38%] overflow-hidden rounded-2xl bg-white p-1.5 shadow-lg shadow-[#3d2c4d]/12 transition-shadow hover:shadow-xl"
+                    >
+                      <div className="aspect-square overflow-hidden rounded-xl bg-[#f5eef3]">
+                        <SafeImage
+                          src={getOptimizedCloudinaryUrl(heroWorks[1].images[0])}
+                          alt={heroWorks[1].title}
+                          fallbackTitle={heroWorks[1].title}
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                        />
+                      </div>
+                    </motion.button>
+                  )}
 
-              {/* Floating bottom-left card: Laddu Gopal Dress */}
-              <motion.div
-                initial={{ opacity: 0, y: 20, rotate: -4 }}
-                animate={{
-                  opacity: 1,
-                  y: [0, 8, 0],
-                  rotate: [-4, -2.5, -4],
-                }}
-                transition={{
-                  opacity: { duration: 0.7, delay: 0.42, ease: EASE_SETTLE },
-                  y: { duration: 6.8, delay: 1, repeat: Infinity, ease: 'easeInOut' },
-                  rotate: { duration: 6.8, delay: 1, repeat: Infinity, ease: 'easeInOut' },
-                }}
-                className="absolute bottom-2 left-0 z-20 w-[39%] overflow-hidden rounded-2xl bg-white p-1.5 shadow-lg shadow-[#3d2c4d]/12"
-              >
-                <div className="aspect-square overflow-hidden rounded-xl bg-[#f5eef3]">
-                  <img
-                    src={dressImg}
-                    alt="Intricate handmade crochet Laddu Gopal festive dress"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              </motion.div>
+                  {/* Floating bottom-left card: 3rd newest work */}
+                  {heroWorks[2] && (
+                    <motion.button
+                      type="button"
+                      onClick={() => setLightboxWork(heroWorks[2])}
+                      aria-label={`View ${heroWorks[2].title}`}
+                      initial={{ opacity: 0, y: 20, rotate: -4 }}
+                      animate={{
+                        opacity: 1,
+                        y: [0, 8, 0],
+                        rotate: [-4, -2.5, -4],
+                      }}
+                      whileHover={{ scale: 1.05 }}
+                      transition={{
+                        opacity: { duration: 0.7, delay: 0.42, ease: EASE_SETTLE },
+                        y: { duration: 6.8, delay: 1, repeat: Infinity, ease: 'easeInOut' },
+                        rotate: { duration: 6.8, delay: 1, repeat: Infinity, ease: 'easeInOut' },
+                        scale: { duration: 0.2 },
+                      }}
+                      className="group absolute bottom-2 left-0 z-20 w-[39%] overflow-hidden rounded-2xl bg-white p-1.5 shadow-lg shadow-[#3d2c4d]/12 transition-shadow hover:shadow-xl"
+                    >
+                      <div className="aspect-square overflow-hidden rounded-xl bg-[#f5eef3]">
+                        <SafeImage
+                          src={getOptimizedCloudinaryUrl(heroWorks[2].images[0])}
+                          alt={heroWorks[2].title}
+                          fallbackTitle={heroWorks[2].title}
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                        />
+                      </div>
+                    </motion.button>
+                  )}
+                </>
+              )}
             </div>
           </div>
 
@@ -688,21 +732,74 @@ export function ShopPage() {
         {/* Story / Craftsmanship Section */}
         <section id="story" className="scroll-mt-20 border-y border-[#3d2c4d]/8 bg-white/55 py-16 sm:py-20">
           <div className="mx-auto grid max-w-6xl items-stretch gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
-            <div className="grid grid-cols-12 gap-4 lg:col-span-7">
-              <div className="col-span-8 overflow-hidden rounded-3xl bg-[#f5eef3] shadow-sm">
-                <img
-                  src={flatlayImg}
-                  alt="Pastel cotton yarn skeins, wooden crochet hook, and tiny handmade blossoms"
-                  className="h-full min-h-[240px] w-full object-cover"
-                />
-              </div>
-              <div className="col-span-4 overflow-hidden rounded-3xl bg-[#f5eef3] shadow-sm">
-                <img
-                  src={planterImg}
-                  alt="Handmade cream and sage crochet hanging planter with trailing leaves"
-                  className="h-full min-h-[240px] w-full object-cover"
-                />
-              </div>
+            <div className="lg:col-span-7">
+              {!showRealHeroPhotos ? (
+                <div className="relative mx-auto flex aspect-square max-w-[360px] items-center justify-center">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-4 rounded-full"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 32% 30%, rgba(209,88,143,0.22), rgba(185,155,224,0.28) 46%, rgba(159,186,240,0.24) 76%, transparent 100%)',
+                    }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-8 rounded-full border border-dashed border-[#b99be0]/55"
+                  />
+                  <div className="relative z-10 px-8 text-center">
+                    <p className="font-script text-3xl font-bold leading-tight text-[#d1588f] sm:text-4xl">
+                      Threaded dreams
+                    </p>
+                    <p className="mt-1.5 font-script text-xl font-semibold text-[#3d2c4d]/80 sm:text-2xl">
+                      by Sneha Purohit
+                    </p>
+                  </div>
+                </div>
+              ) : heroWorks.length === 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setLightboxWork(heroWorks[0])}
+                  aria-label={`View ${heroWorks[0].title}`}
+                  className="group block h-full min-h-[260px] w-full overflow-hidden rounded-3xl bg-[#f5eef3] shadow-sm"
+                >
+                  <SafeImage
+                    src={getOptimizedCloudinaryUrl(heroWorks[0].images[0])}
+                    alt={heroWorks[0].title}
+                    fallbackTitle={heroWorks[0].title}
+                    className="h-full min-h-[260px] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                </button>
+              ) : (
+                <div className="grid h-full grid-cols-12 gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setLightboxWork(heroWorks[0])}
+                    aria-label={`View ${heroWorks[0].title}`}
+                    className="group col-span-8 overflow-hidden rounded-3xl bg-[#f5eef3] shadow-sm"
+                  >
+                    <SafeImage
+                      src={getOptimizedCloudinaryUrl(heroWorks[0].images[0])}
+                      alt={heroWorks[0].title}
+                      fallbackTitle={heroWorks[0].title}
+                      className="h-full min-h-[240px] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxWork(heroWorks[1])}
+                    aria-label={`View ${heroWorks[1].title}`}
+                    className="group col-span-4 overflow-hidden rounded-3xl bg-[#f5eef3] shadow-sm"
+                  >
+                    <SafeImage
+                      src={getOptimizedCloudinaryUrl(heroWorks[1].images[0])}
+                      alt={heroWorks[1].title}
+                      fallbackTitle={heroWorks[1].title}
+                      className="h-full min-h-[240px] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col justify-center lg:col-span-5">

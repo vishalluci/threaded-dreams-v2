@@ -124,3 +124,19 @@ export async function uploadImageToCloudinary(file: File): Promise<string> {
 
   return result.secure_url;
 }
+
+/**
+ * Inserts Cloudinary transformation parameters (default: f_auto,q_auto,w_800)
+ * right after `/upload/` on Cloudinary image URLs. Returns other URLs unchanged.
+ */
+export function getOptimizedCloudinaryUrl(url: string, width = 800): string {
+  if (!url || typeof url !== 'string') return '';
+  if (!url.includes('res.cloudinary.com') || !url.includes('/upload/')) {
+    return url;
+  }
+  const transform = `f_auto,q_auto,w_${width}`;
+  if (url.includes(`/upload/${transform}/`) || url.includes('/upload/f_auto,')) {
+    return url;
+  }
+  return url.replace('/upload/', `/upload/${transform}/`);
+}
